@@ -2,8 +2,8 @@
 
 gratingType = 'colour';
 contrast = 0.25;
-bitDepth = 'EnableBits++Color++Output'; %for display++
-%bitDepth = 'Native10bit'; %for aorus
+%bitDepth = 'EnableBits++Color++Output'; %for display++
+bitDepth = 'Native10bit'; %for aorus
 comment = 'Aorus in 10bit mode';
 needGamma = true;
 background = [0.25 0.25 0.25];
@@ -12,23 +12,24 @@ colour2 = [0 0 0];
 resolution = 2^10;
 testSpot = false;
 flipTest = true;
+calibFiles = ["~/Code/Training/AorusFI27-120Hz-NEWcalibration.mat" ...
+	"~/MatlabFiles/Calibrations/TobiiTX300_SET2_MonitorCalibration.mat" ...
+	"~/MatlabFiles/Calibration/Display++Color++Mode-Ubuntu-RadeonPsychlab.mat"];
+calibChoice = 1;
 
 s = screenManager;
 d = discStimulus;
+
 if strcmpi(gratingType,'colour')
 	g = colourGratingStimulus;
 else
 	g = gratingStimulus;
 end
+
 if needGamma
-	%load('~/MatlabFiles/Calibrations/TobiiTX300_SET2_MonitorCalibration.mat');
-	load('~/Code/Training/AorusFI27-120Hz-NEWcalibration.mat');
-	%load('~/MatlabFiles/Calibration/Display++Color++Mode-Ubuntu-RadeonPsychlab.mat')
-	%c.choice = 2;
+	load(calibFiles(calibChoice));
 	%c.plot;
 	s.gammaTable = c;
-else
-	c = calibrateLuminance;
 end
 
 % setup screen

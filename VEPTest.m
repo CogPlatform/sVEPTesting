@@ -17,8 +17,8 @@ function VEPTest()
 
 	% ---- screenManager
 	ptb					= mySetup(screen,bgColour,windowed);
-	ptb.audio			= audioManager();
-	ptb.audio.setup();
+	aM					= audioManager();
+	setup(aM);
 	if length(Screen('Screens')) > 1 %we have two screens so calibration can use 2 screens
 		s					= screenManager;
 		s.screen			= ptb.screen - 1;
@@ -32,19 +32,19 @@ function VEPTest()
 	% ---- setup stimulus
 	b					= barStimulus;
 	b.barWidth			= 120;
-	b.barLength			= 100;
+	b.barHeight			= 100;
 	b.type				= 'checkerboard';
 	b.phaseReverseTime	= 0.3;
-	b.checkSize			= 2;
+	b.sf				= 2;
 	setup(b,ptb);
 	
 	% ---- tobii manager
 	t					= tobiiManager();
 	t.isDummy			= true;
 	t.name				= 'VEPTest';
-	t.trackingMode		= 'macaque';
+	t.calibration.mode		= 'macaque';
 	t.sampleRate		= 600;
-	t.calibrationStimulus = 'movie';
+	t.calibration.stimulus = 'movie';
 	t.fixation.X		= 0;
 	t.fixation.Y		= 0;
 	t.fixation.Radius	= 20;
@@ -86,7 +86,7 @@ function VEPTest()
 		flip(ptb); WaitSecs(0.25);
 		drawPhotoDiodeSquare(ptb,[0 0 0 1]);drawCross(ptb,1,[1 1 0]);
 		vbl = flip(ptb); tstart=vbl;
-		ptb.audio.play();
+		aM.play();
 		while vbl < tstart + trialLength
 			draw(b);
 			drawCross(ptb,1,[1 1 0]);
@@ -176,5 +176,10 @@ end
 
 function myCleanup()
 	disp('Clearing up...')
+	try close(ptb); end
+	try close(audio); end
+	try close(t); end
+	try close(lM); end
+	try close(rM); end
 	sca
 end

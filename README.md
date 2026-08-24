@@ -1,22 +1,22 @@
 # sVEPTesting
 
-Steady-state Visual Evoked Potential (sVEP) and psychophysical contrast-sensitivity testing for **alert infant macaques**, combining real-time eye tracking with a non-invasive 3D-printed head restraint.
+Steady-state Visual Evoked Potential (sVEP) and psychophysical contrast-sensitivity testing for non-verbal subjects like **alert infant macaques**, combining frequency-tagged stimuli, real-time eye tracking with a non-invasive 3D-printed head stabilisation.
 
 This repository contains the 3D STL models, MATLAB code and GUIs used for the experiments described in:
 
 > **"Non-invasive Measurements of Visual Sensitivity using Eye Tracking and Visual Evoked Potentials in Young Alert Macaques"**
 > Shu Wang, Yuanyang Huang, Jiahao Tu, Xiaochun Wang, Rui Liu, Shahab Zarei, Hong Liu, Ian M. Andolina.
 
-The models can be 3D printed and modified as required. For an exmaple, the assembled helmet + ear-bridge + sample EEG placement can be seen here:
+The models can be 3D printed and modified as required. For an exmaple, the assembled helmet + ear-bridge + sample EEG electrode placements for sVEP can be seen here:
 
 <https://github.com/CogPlatform/sVEPTesting/blob/main/Helmet/EEG%20helmet.STL>
 
-The code implements the two measurement arms of the study:
+The code in this repository implements the two measurement variants from our study:
 
-1. **sVEP contrast-sensitivity (CS) measurement** — objective, electrophysiological estimation of contrast thresholds from steady-state VEPs recorded while the monkey passively fixates gratings flickering at 15 Hz, with gaze-triggered trial selection and rigorous trial screening using the eye tracker.
-2. **Psychophysical contrast-sensitivity measurement** — an eye-movement-based behavioural choice task (saccade to a peripheral target = "I saw the grating", maintain fixation = blank), which provides the reference behaviour for validating the sVEP estimates (Fig. 1D in the manuscript).
+1. **sVEP contrast-sensitivity (CS) measurement** — objective, electrophysiological estimation of contrast thresholds from steady-state VEPs recorded while the monkey passively fixates gratings flickering at 15 Hz, with gaze-triggered trial selection and rigorous trial screening using an eye tracker.
+2. **Psychophysical contrast-sensitivity measurement** — an eye-movement-based behavioural choice task (saccade to a peripheral target = "I saw the grating", maintain fixation = "I did not see the grating"), which provides the reference behaviour for validating the sVEP estimates (Fig. 1D in the manuscript).
 
-Both pipelines share the same stimulus family (vertically oriented sine-wave gratings, 0.5–8 cycles/deg, 0.5–96% contrast), the same eye tracker (Tobii TX300, via Titta), and the same reward system (Arduino-controlled juice delivery via the Opticka `arduinoManager`).
+Both pipelines share the same stimulus family (vertically oriented sine-wave gratings, 0.5–8 cycles/deg, 0.5–96% contrast), the same eye tracker (Tobii TX300, via Titta), and the same reward system (Arduino-controlled juice delivery via `arduinoManager`).
 
 ---
 
@@ -29,8 +29,6 @@ If you use this code in your research, please cite the manuscript (once publishe
 - Andolina, I. M. (2023). **Opticka: Psychophysics-toolbox based experiment manager** (v2.16.1). Zenodo. https://doi.org/10.5281/zenodo.13756387
 - Oostenveld, R., et al. (2011). **FieldTrip: Open source software for advanced analysis of MEG, EEG and invasive electrophysiological data**. Computational Intelligence and Neuroscience 2011:156869.
 - Niehorster, D. C., et al. (2023). *Enhancing eye tracking for nonhuman primates… adaptive calibration*. Behavior Research Methods 57:4.
-
-Data supporting the manuscript are publicly available at: https://doi.org/10.6084/m9.figshare.31802695
 
 ---
 
@@ -142,11 +140,13 @@ The synchronous strobe word is written at trial start (`lM.strobeServer(conditio
 
 ### Analysis (loadEEG GUI)
 
+![sVEP Analysis Tool](Images/loadEEG.png)
+
 1. `loadEEG` 
 2. **Files**: the **MAT** (Opticka session) and the **EDF** (EEG).
 3. **Channel configuration**: **Data #** (EEG channels, default `1:2`), **Trigger #** (8 bit channels, default `3:10`), **Photodiode** (`pDiode`, default `11`). The header button auto-guesses: data `1:n-9`, triggers `n-8:n-1`, pDiode = n.
 4. **Trigger settings**: `threshold` (default `5 * nanmedian`), `minTrigger` (15 ms — events closer are treated as ringing), `jitter` (3 samples), `pad` (0.5 s pre/post).
-5. **Preprocessing**: demean/detrend/poly/median/band-pass (e.g. 2–100 Hz), optional re-referencing, Visual artifact rejection (FieldTrip `ft_rejectvisual`), optional trial surrogate generation.
+5. **FieldTrip Preprocessing**: demean/detrend/poly/median/band-pass (e.g. 2–100 Hz), optional re-referencing, Visual artifact rejection (FieldTrip `ft_rejectvisual`), optional trial surrogate generation.
 6. **Check strobes first** with "Show triggers": raw traces with decoded trigger words and a table comparing **triggers sent** (from the `.mat`) vs decoded **triggers found**; the lamp turns green when they match. This verifies exact synchronisation.
 7. **RUN**: `ft_preprocessing` → `ft_timelockanalysis` per condition → **FFT power spectra** per condition (window default 0.2–1.5 s) with fundamental **15 Hz** (`f1`), 2nd harmonic (`f2`), DC (`f0`) amplitude/phase extracted per channel.
 8. **Contrast–VER curves**: mean `f1` power ± error (SE/SD/CI selectable) per contrast level per SF, plus a **threshold line at blank + 2·(SE/SD)** — the empirical noise floor.
@@ -157,13 +157,7 @@ Outputs: `info` structure in the base workspace, including `info.daT` — table 
 
 ### Part C — Display calibration validation (`measureContrast.m`)
 
-We use `calibrateLuminance`.m from `opticka` to perform the precise gamma curve measurements using a SpectroCalII from Cambridge Research Graphics. This function automatically adjusts the R | G | B values independently, measures a full photometric measurement (including luminance) and after sampling across N values of R G B and L fitting several models to the data, then generating a full gamma table, then applying the gamma table, then remeasuring and validating linearity.`measureContrast.m` then verifies the gamma/linearity, bit-depth behaviour and contrast steps with a SpectroCAL: draws gratings at several luminance/contrast steps and measures output in cd/m². Configure the screen first:
-
-```matlab
-bitDepth = 'Native10bit';                     % for the AORUS
-load('~/path/to/AorusFI27-120Hz-calibration.mat'); % gamma table
-```
-An optional `flipTest` verifies clean phase reversals.
+We use `calibrateLuminance.m` from `opticka` to perform the precise gamma curve measurements using a SpectroCalII from Cambridge Research Graphics. This function automatically adjusts the R | G | B | L values independently, measures a full photometric measurement (including luminance) and after sampling across N values of R G B and L fitting several models to the data, then generating a full gamma table, then applying the gamma table, then remeasuring and validating linearity. The `calibrateLuminance` object can be saved as a MAT file and then loaded using opticka's screenManager as both tasks above do. You can then use `measureContrast.m` to verify the gamma/linearity, bit-depth behaviour and contrast steps with a SpectroCAL: draws gratings at several luminance/contrast steps and measures output in cd/m².
 
 ---
 
@@ -182,13 +176,13 @@ Response codes used by `runBehaviouralAcuity` and the analyses:
 | `BREAKEXCL` | -5 | Fixation broken in the exclusion window |
 | `UNDEFINED` | 0 | Trial not completed |
 
-Behavioural `.mat`: `ana` (settings + per-trial `ana.task` array: `contrast`, `showGrating`, response code, `tStart/tBlank/tGrat/tEnd`, `RT`, `xAll/yAll` eye-sample arrays, `ana.gT`/`ana.bT` %-correct accumulators), `task` (the Opticka `stimulusSequence`), `sM`, `stimuli`, `eT` (calibration settings).
+Behavioural `.mat`: `ana` (settings + per-trial `ana.task` array: `contrast`, `showGrating`, response code, `tStart/tBlank/tGrat/tEnd`, `RT`, `xAll/yAll` eye-sample arrays, `ana.gT`/`ana.bT` %-correct accumulators), `task` (the Opticka `stimulusSequence`), `sM` (screen manager), `stimuli`, `eT` (eyetracker settings).
 
 ---
 
 ## Trigger encoding (synchronisation)
 
-The EEG and stimulus are synchronised by **strobed 8-bit words** written by LabJack (`lM.strobeServer(value)`) into 8 EEG analog channels (our GRAEL EEG system did not support strobed words directly so we had to use analog channels to record the 8 binary lines, other EEG systems will not need this if they can encode digital I/O directly):
+The EEG and stimulus are synchronised by **strobed 8-bit words** output from a LabJack (`lM.strobeServer(value)`) into 8 EEG analog channels (our GRAEL EEG system did not support strobed words directly so we had to use analog channels to record the 8 binary lines, other EEG systems will not need this if they can encode digital I/O directly):
 
 - trial start: `lM.strobeServer(conditionValue)` — the word encodes the stimulus condition (e.g. contrast index);
 - trial end: `lM.strobeServer(255)`.
@@ -223,4 +217,6 @@ All original code herein is released under the **GNU General Public License v3**
 
 ## Contact
 
-Questions or suggestions → open an Issue in this repository or contact the corresponding authors of the manuscript (Ian M. Andolina; Hong Liu).
+Data supporting the manuscript are publicly available at: https://doi.org/10.6084/m9.figshare.31802695
+
+Questions or suggestions → open an Issue in this repository or contact the corresponding authors of the manuscript (Ian Max Andolina; Hong Liu).
