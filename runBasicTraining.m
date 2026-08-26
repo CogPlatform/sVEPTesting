@@ -187,14 +187,14 @@ try
 	elseif strcmpi(ana.stimulus,'Pictures')
 		stim				= imageStimulus();
 		stim.size			= ana.size;
-		stim.fileName		= ana.imageDir;
+		stim.filePath		= ana.imageDir;
 		stim.setup(sM);
 		ana.moveStim		= true;
 		eT.secondScreen = false; %fix opengl window bug
 	elseif strcmpi(ana.stimulus,'Gaze Training')
 		stim				= imageStimulus();
 		stim.size			= 30;
-		stim.fileName		= ana.imageDir;
+		stim.filePath		= ana.imageDir;
 		stim.setup(sM);
 		ana.isGaze			= true;
 		picSize.X = 28; % in degree gazepic=1200*900,around 28degree

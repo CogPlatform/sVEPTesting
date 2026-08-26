@@ -13,7 +13,7 @@ The models can be 3D printed and modified as required. For an exmaple, the assem
 
 The code in this repository implements the two measurement variants from our study:
 
-1. **sVEP contrast-sensitivity (CS) measurement** — objective, electrophysiological estimation of contrast thresholds from steady-state VEPs recorded while the monkey passively fixates gratings flickering at 15 Hz, with gaze-triggered trial selection and rigorous trial screening using an eye tracker.
+1. **sVEP contrast-sensitivity (CS) measurement** — objective, electrophysiological estimation of contrast thresholds from steady-state VEPs recorded while the monkey passively fixates gratings flickering at 15 Hz (0.066ms transition; the full phase cycle is 7.5Hz), with gaze-triggered trial selection and rigorous trial screening using an eye tracker.
 2. **Psychophysical contrast-sensitivity measurement** — an eye-movement-based behavioural choice task (saccade to a peripheral target = "I saw the grating", maintain fixation = "I did not see the grating"), which provides the reference behaviour for validating the sVEP estimates (Fig. 1D in the manuscript).
 
 Both pipelines share the same stimulus family (vertically oriented sine-wave gratings, 0.5–8 cycles/deg, 0.5–96% contrast), the same eye tracker (Tobii TX300, via Titta), and the same reward system (Arduino-controlled juice delivery via `arduinoManager`).
@@ -36,11 +36,11 @@ If you use this code in your research, please cite the manuscript (once publishe
 
 | File | Purpose | Corresponding manuscript part |
 |------|---------|-------------------------------|
-| `Helmet/` | THe Helmet STL model files for 3D printing a non-invasive head restraint. | Fig. 1 |
+| `Helmet/` | The STL model files for 3D printing a non-invasive head restraint. | Fig. 1B-C |
 | `basicTraining.mlapp` | GUI to train subjects to fixation and run the fixation-only sVEP test measuring contrast-sensitivity function. | "Fixation-only Contrast Threshold Measurement" |
 | `runBasicTraining.m` | Core trial enfine for basicTraining. | "Fixation-only Contrast Threshold Measurement" |
-| `behaviouralAcuity.mlapp` | GUI to run the eye-tracker-based psychophysical acuity/contrast task (training stages + measurement). | "Psychophysical Contrast Threshold Measurement" |
-| `runBehaviouralAcuity.m` | Core trial engine for the behavioural task: fixation, blank period, grating/blank choice via saccade; reward/error handling; data logging. | "Psychophysical Contrast Threshold Measurement" |
+| `behaviouralAcuity.mlapp` | GUI to run the eye-tracker-based psychophysical acuity/contrast task (training stages + measurement). | "Psychophysical Contrast Threshold Measurement" Fig. 1D |
+| `runBehaviouralAcuity.m` | Core trial engine for the behavioural task: fixation, blank period, grating/blank choice via saccade; reward/error handling; data logging. | "Psychophysical Contrast Threshold Measurement" Fig. 1D |
 | `behaviouralAcuityAnal.m` | Fits a psychometric function (Palamedes Gumbel) to the saved behavioural data to estimate the psychophysical contrast threshold. | "Psychophysical Contrast Threshold Estimation" |
 | `behaviouralAcuityAnalysis.mlx` | Simple live-script example of the same fitting (quick PAL_Quick fit). | – |
 | `loadEEG.mlapp` | GUI for sVEP analysis: load a session (.edf EEG + .mat experiment), set channels/trigger decoding, preprocess (FieldTrip), time-lock, FFT amplitude extraction, contrast-response (VER) curves, threshold estimation. | "sVEP Contrast Threshold Measurement / Estimation" |
@@ -48,7 +48,6 @@ If you use this code in your research, please cite the manuscript (once publishe
 | `loadCOGEEG.m` | FieldTrip custom trial function: decodes 8-bit strobed words from 8 analog EEG channels into trial markers, removes ring artifacts, and builds the FieldTrip `trl` matrix. | "sVEP Recording" |
 | `measureContrast.m` | Monitor calibration validation: measures luminance with a SpectroCAL photometer across contrast, phase and bit-depth steps — verifying the gamma-corrected display. | "sVEP Visual Stimulation" |
 | `VEPTest.m` | Development/hardware smoke-test: checkerboard phase-reversal, LabJack strobe, Tobii + reward; demonstrates the full recording/synchronisation chain. | – |
-| `makedprime.m` | Legacy: d′/bias analysis for a motion-coherence (random-dot apparent motion) task **not part of this manuscript**. | – |
 
 ---
 
@@ -57,11 +56,11 @@ If you use this code in your research, please cite the manuscript (once publishe
 ### Software
 
 - **MATLAB** (R2021b or later; the `.mlapp` files are App Designer apps and must be opened inside MATLAB — double-click them or type `open behaviouralAcuity.mlapp` in the command window).
-- [**Opticka**](https://github.com/iandol/opticka) — the experiment-manager toolbox used by the manuscript. It provides `screenManager`, multiple stimulus classes (`gratingStimulus`, `discStimulus`, `fixationCrossStimulus`, `metaStimulus`), `calibrateLuminance` (gamma-table calibration), `audioManager`, `arduinoManager`, `labJackT` (LabJack strobe), `tobiiManager` (Titta interface), `stimulusSequence`, and the `analysisCore` helper class used by `runEEGAnalysis`.
+- [**Opticka**](https://github.com/iandol/opticka) — the experiment-manager toolbox used by the manuscript. It provides `screenManager`, multiple stimulus classes (`gratingStimulus`, `discStimulus`, `fixationCrossStimulus`, `metaStimulus`), `calibrateLuminance` (gamma-table calibration), `audioManager`, `arduinoManager`, `labJackT` (LabJack strobe), `tobiiManager` (unified Titta wrapper), `stimulusSequence`, and the `analysisCore` helper class used by `runEEGAnalysis`.
 - **Psychophysics Toolbox (PTB)** — screen/audio/input, required by Opticka.
 - **Palamedes** (v1.11+) — psychometric fitting (`PAL_*`) used by the behavioural analysis and by the staircase option (we didn't use the staircase in the paper, but it is an option).
 - **FieldTrip** — EEG preprocessing / timelocked / frequency analysis (`ft_preprocessing`, `ft_definetrial`, `ft_timelockanalysis`, ...).
-- **Titta** (and the Tobii Pro SDK) — eye-tracker wrapper used by Opticka's `tobiiManager`.
+- [**Titta**](https://github.com/dcnieho/Titta) — improved Tobii eye-tracker wrapper (alternative to using the Tobii Pro SDK) used by Opticka's `tobiiManager`. Especially for non-verbal subjects, Titta afford the best calibration interface of any commercial or open-source eyetracker available!
 
 ### Hardware (as used for the manuscript)
 
@@ -84,9 +83,9 @@ flowchart TD
     A[behaviouralAcuity.mlapp] -->|runBehaviouralAcuity.m| B[(data.mat: ana+task)]
     B -->|behaviouralAcuityAnal.m| C[Psychometric threshold]
     E[measureContrast.m] -->|gamma + 10-bit verification| F
-    F[basicTraining.mlapp sVEP experiment: Opticka gratings, 15 Hz, LabJack strobe] -->|.mat session| G
+    F[basicTraining.mlapp sVEP experiment: Opticka gratings, 0.066 ms phase reversal, LabJack strobe] -->|.mat session| G
     F -->|"EDF: 2 EEG + 8 bits + photodiode"| G
-    G -->|loadEEG.mlapp + runEEGAnalysis.m| H[sVEP amplitude at 15 Hz<br/>contrast-response curves]
+    G -->|loadEEG.mlapp + runEEGAnalysis.m| H[sVEP amplitude at 7.5 Hz<br/>contrast-response curves]
     H --> I[Linear regression, threshold at blank + 2·SE]
     B --> J[CS = 1/threshold per SF]
     I --> J
@@ -134,7 +133,10 @@ flowchart TD
 
 ![Basic fixation training and sVEP Measurement](Images/sVEP-gui.png)
 
-The sVEP session is a **custom Opticka protocol** run via a specialised GUI: vertical sine gratings, five SFs, 11 contrast levels + blank (96→0.5% + 0%), 10 trials per contrast per block, 4 blocks → 40 trials/condition; trial starts after 500 ms confirmed fixation, 1500 ms stimulus, 2000 ms inter-trial interval; **15 Hz temporal frequency**; 15.6×26.4° at 60 cm; 75 cd/m², gamma-linearised, 10-bit. Save the Opticka session `.mat` and the EDF from the EEG.
+The sVEP session is a **custom Opticka protocol** run via a specialised GUI: vertical sine gratings, five SFs, 11 contrast levels + blank (96→0.5% + 0%), 10 trials per contrast per block, 4 blocks → 40 trials/condition; trial starts after 500 ms confirmed fixation, 1500 ms stimulus, 2000 ms inter-trial interval; **15 Hz phase reversal (7.5Hz full cycle)**; 15.6×26.4° at 60 cm; 75 cd/m², gamma-linearised, 10-bit. Save the Opticka session `.mat` and the EDF from the EEG. 
+
+> [!INFO]
+> This GUI is also used to control some basic eye tracker training, so note some of the GUI parameters (like random position) are not functional when running the sVEP task. 
 
 The synchronous strobe word is written at trial start (`lM.strobeServer(conditionValue)`) and `255` at trial end; *see Trigger encoding*.
 
@@ -148,7 +150,7 @@ The synchronous strobe word is written at trial start (`lM.strobeServer(conditio
 4. **Trigger settings**: `threshold` (default `5 * nanmedian`), `minTrigger` (15 ms — events closer are treated as ringing), `jitter` (3 samples), `pad` (0.5 s pre/post).
 5. **FieldTrip Preprocessing**: demean/detrend/poly/median/band-pass (e.g. 2–100 Hz), optional re-referencing, Visual artifact rejection (FieldTrip `ft_rejectvisual`), optional trial surrogate generation.
 6. **Check strobes first** with "Show triggers": raw traces with decoded trigger words and a table comparing **triggers sent** (from the `.mat`) vs decoded **triggers found**; the lamp turns green when they match. This verifies exact synchronisation.
-7. **RUN**: `ft_preprocessing` → `ft_timelockanalysis` per condition → **FFT power spectra** per condition (window default 0.2–1.5 s) with fundamental **15 Hz** (`f1`), 2nd harmonic (`f2`), DC (`f0`) amplitude/phase extracted per channel.
+7. **RUN**: `ft_preprocessing` → `ft_timelockanalysis` per condition → **FFT power spectra** per condition (window default 0.2–1.5 s) with fundamental (`f1`), 2nd harmonic (`f2`), DC (`f0`) amplitude/phase extracted per channel.
 8. **Contrast–VER curves**: mean `f1` power ± error (SE/SD/CI selectable) per contrast level per SF, plus a **threshold line at blank + 2·(SE/SD)** — the empirical noise floor.
 9. **Threshold estimation** (manuscript Fig. 2A–E): use the "**Points to exclude**" field to limit the linear regression to the rising limb (first peak at high contrast down to the lowest contrast that leaves the blank baseline); the app fits the regression with 95% CI and threshold = intersection with the blank-response line. Extract per SF.
 10. **CS**: CS = 100 / threshold(%). The final CSF fit and statistics (Pearson sVEP vs psychophysics, PVR timings) follow the manuscript Methods.
@@ -193,7 +195,7 @@ The EEG and stimulus are synchronised by **strobed 8-bit words** output from a L
 
 ## Reproducing the manuscript
 
-Protocol constants (Methods of the manuscript): five SFs (0.5, 1, 2, 4, 8 cpd); 11 contrasts + blank per SF (96 → 0.5%); sVEP 15 Hz flicker; stimulus 15.6×26.4° at 60 cm, 75 cd/m²; EEG 1024 Hz 0.1–300 Hz + 50 Hz notch, O1/O2 vs vertex reference; psychophysics: five log contrasts + 0%/20% per SF, 20 trials/condition/session ×2; per-trial timing as in Fig.1D. Both CS (VEP and psych) are computed from thresholds as described above; CSFs (double-exponential) and the correlation (Pearson r) and PVR efficiency measure are then derived as described in the Methods.
+Protocol constants (Methods of the manuscript): five SFs (0.5, 1, 2, 4, 8 cpd); 11 contrasts + blank per SF (96 → 0.5%); sVEP 15 Hz phase reversal; stimulus 15.6×26.4° at 60 cm, 75 cd/m²; EEG 1024 Hz 0.1–300 Hz + 50 Hz notch, O1/O2 vs vertex reference; psychophysics: five log contrasts + 0%/20% per SF, 20 trials/condition/session ×2; per-trial timing as in Fig.1D. Both CS (VEP and psych) are computed from thresholds as described above; CSFs (double-exponential) and the correlation (Pearson r) and PVR efficiency measure are then derived as described in the Methods.
 
 ---
 
