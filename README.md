@@ -4,8 +4,9 @@ Steady-state Visual Evoked Potential (sVEP) and psychophysical contrast-sensitiv
 
 This repository contains the 3D STL models, MATLAB code and GUIs used for the experiments described in:
 
-> **"Non-invasive Measurements of Visual Sensitivity using Eye Tracking and Visual Evoked Potentials in Young Alert Macaques"**
-> Shu Wang, Yuanyang Huang, Jiahao Tu, Xiaochun Wang, Rui Liu, Shahab Zarei, Hong Liu, Ian M. Andolina.
+
+> [!NOTE]
+> Wang S, Huang Y, Tu J, Wang X, Liu R, Zarei S, Liu H, & Andolina IM (2027) “Non-invasive measurements of visual sensitivity using eye tracking and visual evoked potentials in young alert macaques” Behavior Research Methods 59(1) doi.org/10.3758/s13428-026-03240-5
 
 The models can be 3D printed and modified as required. For an exmaple, the assembled helmet + ear-bridge + sample EEG electrode placements for sVEP can be seen here:
 
